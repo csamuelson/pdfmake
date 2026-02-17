@@ -484,6 +484,94 @@ describe('DocMeasure', function () {
 			assert.deepEqual(result._margin, [123, 3, 5, 6]);
 		});
 
+		it('should apply marginLeft: 10, margin: 20', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, {}, {});
+			var node = { text: 'test', marginLeft: 10, margin: 20 };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [20, 20, 20, 20]);
+		});
+
+		it('should apply marginLeft: 10, margin: 0', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, {}, {});
+			var node = { text: 'test', marginLeft: 10, margin: 0 };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [0, 0, 0, 0]);
+		});
+
+		it('should apply margin: 20 from style - overridden with margin: 10', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, { margin: { margin: 20 } }, {});
+			var node = { text: 'test', style: 'margin', margin: 10 };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [10, 10, 10, 10]);
+		});
+
+		it('should apply margin: 20 from style - marginLeft: 10, margin: 0', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, { margin: { margin: 20 } }, {});
+			var node = { text: 'test', style: 'margin', margin: 0 };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [0, 0, 0, 0]);
+		});
+
+		it('should apply margin: 20 from style - overridden with marginLeft: 10', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, { margin: { margin: 20 } }, {});
+			var node = { text: 'test', style: 'margin', marginLeft: 10 };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [10, 20, 20, 20]);
+		});
+
+		it('should apply margin: 20 from style - overridden with marginLeft: 0', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, { margin: { margin: 20 } }, {});
+			var node = { text: 'test', style: 'margin', marginLeft: 0 };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [0, 20, 20, 20]);
+		});
+
+		it('should apply marginLeft: 20 from style - overridden with 10', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, { marginLeft: { marginLeft: 20 } }, {});
+			var node = { text: 'test', style: 'marginLeft', marginLeft: 10 };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [10, 0, 0, 0]);
+		});
+
+		it('should apply marginLeft: 20 from style - overridden with 0', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, { marginLeft: { marginLeft: 20 } }, {});
+			var node = { text: 'test', style: 'marginLeft', marginLeft: 0 };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [0, 0, 0, 0]);
+		});
+
+		it('should apply marginLeft: 20 from style - overridden with margin: 10', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, { marginLeft: { marginLeft: 20 } }, {});
+			var node = { text: 'test', style: 'marginLeft', margin: 10 };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [10, 10, 10, 10]);
+		});
+
+		it('should apply marginLeft: 20 from style - overridden with margin: 0', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, { marginLeft: { marginLeft: 20 } }, {});
+			var node = { text: 'test', style: 'marginLeft', margin: 0 };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [0, 0, 0, 0]);
+		});
+
+		it('should apply margin override from multiple styles', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, { quote: { margin: [20, 0, 20, 0] }, small: { margin: [0, 0, 0, 5] } }, {});
+			var node = { text: 'test', style: ['quote', 'small'] };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [0, 0, 0, 5]);
+		});
+
 		it('should apply sublevel styles not to parent', function () {
 			docMeasure = new DocMeasure(sampleTestProvider, { 'topLevel': { margin: [123, 3, 5, 6] }, 'subLevel': { margin: 5 } }, {});
 			var node = { ul: ['one', 'two', { text: 'three', style: 'subLevel' }], style: 'topLevel' };
@@ -559,5 +647,187 @@ describe('DocMeasure', function () {
 			assert.deepEqual(result._margin, [123, 3, 5, 6]);
 			assert.deepEqual(result.ul[2]._margin, [5, 0, 0, 0]);
 		});
+
+		it('should process margin in extends styles', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, {
+				header: {
+					margin: [1, 1, 1, 1],
+				},
+				subheader: {
+					marginLeft: 2,
+					extends: 'header',
+				}
+			}, {});
+			var node = { text: 'test', style: 'subheader' };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [2, 1, 1, 1]);
+		});
+
+		it('should process margin in multiple extends styles', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, {
+				styleTop: {
+					marginTop: 1,
+				},
+				styleBottom: {
+					marginBottom: 2,
+				},
+				subheader: {
+					marginLeft: 3,
+					extends: ['styleTop', 'styleBottom'],
+				}
+			}, {});
+			var node = { text: 'test', style: 'subheader' };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [3, 1, 0, 2]);
+		});
+
+		it('should process margin in multiple extends styles from styles 1', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, {
+				marginLeft: {
+					marginLeft: 50,
+					color: 'red',
+				},
+				margin: {
+					margin: [20, 20, 20, 20],
+					color: 'green',
+				},
+				marginExtends1: {
+					extends: ['margin', 'marginLeft']
+				},
+				marginExtends2: {
+					extends: ['marginLeft', 'margin']
+				},
+				marginExtends3: {
+					extends: ['marginExtends1', 'marginExtends2'],
+				},
+				marginExtends4: {
+					extends: ['marginExtends2', 'marginExtends1'],
+				},
+			}, {});
+			var node = { text: 'test', style: 'marginExtends3' };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [20, 20, 20, 20]);
+		});
+
+		it('should process margin in multiple extends styles from styles 2', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, {
+				marginLeft: {
+					marginLeft: 50,
+					color: 'red',
+				},
+				margin: {
+					margin: [20, 20, 20, 20],
+					color: 'green',
+				},
+				marginExtends1: {
+					extends: ['margin', 'marginLeft']
+				},
+				marginExtends2: {
+					extends: ['marginLeft', 'margin']
+				},
+				marginExtends3: {
+					extends: ['marginExtends1', 'marginExtends2'],
+				},
+				marginExtends4: {
+					extends: ['marginExtends2', 'marginExtends1'],
+				},
+			}, {});
+			var node = { text: 'test', style: 'marginExtends4' };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [50, 20, 20, 20]);
+		});
+
+		it('should process margin in multiple extends styles from styles 3', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, {
+				marginLeft: {
+					marginLeft: 50,
+					color: 'red',
+				},
+				margin: {
+					margin: [20, 20, 20, 20],
+					color: 'green',
+				},
+				marginExtends1: {
+					extends: ['margin', 'marginLeft']
+				},
+				marginExtends2: {
+					extends: ['marginLeft', 'margin']
+				},
+				marginExtends3: {
+					extends: ['marginExtends1', 'marginExtends2'],
+				},
+				marginExtends4: {
+					extends: ['marginExtends2', 'marginExtends1'],
+				},
+			}, {});
+			var node = { text: 'test', style: ['marginExtends1', 'marginExtends2'] };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [20, 20, 20, 20]);
+		});
+
+		it('should process margin in multiple extends styles from styles 4', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, {
+				marginLeft: {
+					marginLeft: 50,
+					color: 'red',
+				},
+				margin: {
+					margin: [20, 20, 20, 20],
+					color: 'green',
+				},
+				marginExtends1: {
+					extends: ['margin', 'marginLeft']
+				},
+				marginExtends2: {
+					extends: ['marginLeft', 'margin']
+				},
+				marginExtends3: {
+					extends: ['marginExtends1', 'marginExtends2'],
+				},
+				marginExtends4: {
+					extends: ['marginExtends2', 'marginExtends1'],
+				},
+			}, {});
+			var node = { text: 'test', style: ['marginExtends2', 'marginExtends1'] };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [50, 20, 20, 20]);
+		});
+
+		it('should process margin in extends styles with infinite loop 1', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, {
+				header: {
+					margin: [1, 1, 1, 1],
+					extends: 'subheader',
+				},
+				subheader: {
+					marginLeft: 2,
+					extends: 'header',
+				}
+			}, {});
+			var node = { text: 'test', style: 'subheader' };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [2, 1, 1, 1]);
+		});
+
+		it('should process margin in extends styles with infinite loop 2', function () {
+			docMeasure = new DocMeasure(sampleTestProvider, {
+				subheader: {
+					marginLeft: 2,
+					extends: 'subheader',
+				}
+			}, {});
+			var node = { text: 'test', style: 'subheader' };
+			docPreprocessor.preprocessDocument(node);
+			var result = docMeasure.measureDocument(node);
+			assert.deepEqual(result._margin, [2, 0, 0, 0]);
+		});
+
 	});
 });

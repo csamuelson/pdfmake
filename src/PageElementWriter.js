@@ -61,6 +61,14 @@ class PageElementWriter extends ElementWriter {
 		return super.endClip();
 	}
 
+	beginVerticalAlignment(verticalAlignment) {
+		return super.beginVerticalAlignment(verticalAlignment);
+	}
+
+	endVerticalAlignment(verticalAlignment) {
+		return super.endVerticalAlignment(verticalAlignment);
+	}
+
 	addFragment(fragment, useBlockXOffset, useBlockYOffset, dontUpdateContextPosition) {
 		return this._fitOnPage(() => super.addFragment(fragment, useBlockXOffset, useBlockYOffset, dontUpdateContextPosition));
 	}
@@ -87,11 +95,11 @@ class PageElementWriter extends ElementWriter {
 		});
 	}
 
-	addPage(pageSize, pageOrientation, pageMargin) {
+	addPage(pageSize, pageOrientation, pageMargin, customProperties = {}) {
 		let prevPage = this.page;
 		let prevY = this.y;
 
-		this.context().addPage(normalizePageSize(pageSize, pageOrientation), normalizePageMargin(pageMargin));
+		this.context().addPage(normalizePageSize(pageSize, pageOrientation), normalizePageMargin(pageMargin), customProperties);
 
 		this.emit('pageChanged', {
 			prevPage: prevPage,

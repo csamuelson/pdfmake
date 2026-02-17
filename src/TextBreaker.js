@@ -5,13 +5,32 @@ import StyleContextStack from './StyleContextStack';
 /**
  * @param {string} text
  * @param {boolean} noWrap
+ * @param {boolean} breakAll
  * @returns {Array}
  */
-const splitWords = (text, noWrap) => {
+const splitWords = (text, noWrap, breakAll = false) => {
 	let words = [];
+	if (text === undefined || text === null) {
+		text = '';
+	} else {
+		text = String(text);
+	}
 
 	if (noWrap) {
 		words.push({ text: text });
+		return words;
+	}
+	if (breakAll) {
+		return text.split('').map(c => {
+			if(c.match(/^\n$|^\r$/)) { // new line
+				return { text: '', lineEnd: true };
+			}
+			return { text: c };
+		});
+	}
+
+	if (text.length === 0) {
+		words.push({ text: '' });
 		return words;
 	}
 
@@ -101,20 +120,20 @@ class TextBreaker {
 			let item = texts[i];
 			let style = null;
 			let words;
-
+			let breakAll = StyleContextStack.getStyleProperty(item || {}, styleContextStack, 'wordBreak', 'normal') === 'break-all';
 			let noWrap = StyleContextStack.getStyleProperty(item || {}, styleContextStack, 'noWrap', false);
 			if (isObject(item)) {
 				if (item.text) {
 					if (item._textRef && item._textRef._textNodeRef.text) {
 						item.text = item._textRef._textNodeRef.text;
 					}
-					words = splitWords(item.text, noWrap);
+					words = splitWords(item.text, noWrap, breakAll);
 				} else if (item.acroform) {
 					words = [item];
 				}
 				style = StyleContextStack.copyStyle(item);
 			} else {
-				words = splitWords(item, noWrap);
+				words = splitWords(item, noWrap, breakAll);
 			}
 
 			if (lastWord && words.length && !lastWord.acroform) {

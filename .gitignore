@@ -9,7 +9,5 @@ doc
 nbproject
 package-lock.json
 yarn.lock
-*pnpm-lock.yaml
-.vscode
-.idea
+/build
 /js
