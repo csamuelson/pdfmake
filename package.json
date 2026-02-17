@@ -1,8 +1,9 @@
 {
-  "name": "pdfmake",
-  "version": "0.3.4",
-  "description": "Client/server side PDF printing in pure JavaScript",
+  "name": "pdfmake-acroforms",
+  "version": "0.3.4-beta.1",
+  "description": "Client/server side PDF printing in pure JavaScript - with Acroforms support",
   "main": "js/index.js",
+  "types": "js/index.d.ts",
   "esnext": "src/index.js",
   "browser": "build/pdfmake.js",
   "directories": {
@@ -31,6 +32,7 @@
     "file-saver": "^2.0.5",
     "globals": "^17.3.0",
     "mocha": "^11.7.5",
+    "nodemon": "^3.1.9",
     "npm-run-all": "^4.1.5",
     "process": "^0.11.10",
     "rewire": "^9.0.1",
@@ -54,7 +56,7 @@
     "build": "run-s build:clean build:node build:browser build:standard-fonts build:fonts build:vfs",
     "build:clean": "shx rm -rf js build",
     "build:3rdparty": "shx cp node_modules/svg-to-pdfkit/source.js src/3rd-party/svg-to-pdfkit/source.js && shx cp node_modules/svg-to-pdfkit/LICENSE src/3rd-party/svg-to-pdfkit/LICENSE && git apply src/3rd-party/svg-to-pdfkit/0001-fix-contains.patch",
-    "build:node": "babel src --out-dir js",
+    "build:node": "babel src --out-dir js && cp index.d.ts js/index.d.ts && cp interfaces.d.ts js/interfaces.d.ts",
     "build:browser": "webpack",
     "build:vfs": "node build-vfs.js \"./fonts/Roboto\"",
     "build:examples": "node build-examples.js",
@@ -62,11 +64,12 @@
     "build:fonts": "shx mkdir -p build/fonts && shx mkdir -p build/fonts/Roboto && shx cp -r fonts/Roboto/*.* build/fonts/Roboto && brfs \"./src/browser-extensions/fonts/Roboto.js\" > build/fonts/Roboto.js",
     "lint": "eslint \"./src/**/*.js\" \"./tests/**/*.js\" \"./examples/**/*.js\" \"./standard-fonts/**/*.js\" \"./fonts/**/*.js\"",
     "mocha": "mocha --reporter spec \"./tests/**/*.spec.js\"",
-    "playground": "node dev-playground/server.js"
+    "playground": "node dev-playground/server.js",
+    "playground:watch": "nodemon dev-playground/server.js"
   },
   "repository": {
     "type": "git",
-    "url": "git://github.com/bpampuch/pdfmake.git"
+    "url": "git://github.com/csamuelson/pdfmake.git"
   },
   "keywords": [
     "pdf",
@@ -74,10 +77,10 @@
     "printing",
     "layout"
   ],
-  "author": "Bartek Pampuch <bartosz.pampuch@gmail.com>",
+  "author": "Chris Samuelson <chrissamuelson@outlook.com>",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/bpampuch/pdfmake/issues"
+    "url": "https://github.com/csamuelson/pdfmake/issues"
   },
   "homepage": "http://pdfmake.org",
   "config": {
